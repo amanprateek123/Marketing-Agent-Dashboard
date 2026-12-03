@@ -56,6 +56,11 @@ export const PM_PRODUCTS = [
   { id: 'nadi-report', label: 'Nadi Report' },
   { id: 'golu-devta-arzi', label: 'Golu Devta Arzi' },
   { id: 'career-report', label: 'Career Report' },
+  { id: 'partner-report', label: 'Future Partner Report' },
+  { id: 'dhan-vriddhi-report', label: 'Dhan Vriddhi Report' },
+  { id: 'karz-mukti-report', label: 'Karz Mukti Report' },
+  { id: 'rahu-ketu-rahasya-report', label: 'Rahu Ketu Rahasya Report' },
+  { id: 'saathi-report', label: 'Saathi Marriage Report' },
 ] as const
 
 /** Sold inside the app. Not in the product filter: they have no first-party data to filter. */
