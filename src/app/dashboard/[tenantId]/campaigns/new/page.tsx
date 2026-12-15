@@ -613,7 +613,7 @@ export default function CreateCampaignPage({ params }: { params: Promise<{ tenan
                 icon={<Zap size={16} />}
                 title="Advantage+"
                 subtitle="Meta finds your audience automatically"
-                body="Fastest way to test a new offer or creative. You can suggest interests, locations and languages, but Meta treats them as hints and delivers beyond them whenever it expects better results — and it overrides age and gender entirely. The trade-off is usually faster initial delivery and lower manual effort. Best for: new creative tests, broad awareness, when you don't yet have a proven audience."
+                body="Fastest way to test a new offer or creative. You can suggest age, gender, interests, locations and languages, but Meta treats them as hints and delivers beyond them whenever it expects better results — that includes age and gender. The trade-off is usually faster initial delivery and lower manual effort. Best for: new creative tests, broad awareness, when you don't yet have a proven audience."
               />
               <TypeCard
                 active={campaignType === 'custom'}
@@ -879,8 +879,7 @@ export default function CreateCampaignPage({ params }: { params: Promise<{ tenan
               </p>
               {campaignType === 'advantage_plus' ? (
                 <ul className="text-[12px] leading-relaxed space-y-1.5" style={{ color: 'var(--ink-3)' }}>
-                  <li>• Interests, location and language are suggestions only — Meta delivers beyond them.</li>
-                  <li>• No age or gender control at all — Meta overrides both.</li>
+                  <li>• Age, gender, interests, location and language are suggestions only — Meta delivers beyond them.</li>
                   <li>• Typically fastest to exit the learning phase (more traffic to learn from).</li>
                   <li>• Can&rsquo;t isolate which segment is profitable after the fact.</li>
                   <li>• Good default when you have no retargeting audience yet.</li>
@@ -989,6 +988,38 @@ function TypeCard({ active, onClick, icon, title, subtitle, body }: { active: bo
   )
 }
 
+/** Age and gender, shared by Custom and Advantage+ ad sets. */
+function DemographicsFields({ adSet, onChange }: {
+  adSet: ManualAdSetInput
+  onChange: (patch: Partial<ManualAdSetInput>) => void
+}) {
+  const badRange = (adSet.ageMin || 18) > (adSet.ageMax || 65)
+  const label = 'text-[11px] font-semibold block mb-1'
+  return (
+    <div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <label className="block">
+          <span className={label} style={{ color: 'var(--ink-3)' }}>Age min</span>
+          <input type="number" min={18} max={65} value={adSet.ageMin ?? 18} aria-invalid={badRange} onChange={e => onChange({ ageMin: Number(e.target.value) })} className="input" />
+        </label>
+        <label className="block">
+          <span className={label} style={{ color: 'var(--ink-3)' }}>Age max</span>
+          <input type="number" min={18} max={65} value={adSet.ageMax ?? 65} aria-invalid={badRange} onChange={e => onChange({ ageMax: Number(e.target.value) })} className="input" />
+        </label>
+        <label className="block">
+          <span className={label} style={{ color: 'var(--ink-3)' }}>Gender</span>
+          <select value={adSet.gender ?? 'all'} onChange={e => onChange({ gender: e.target.value as 'all' | 'male' | 'female' })} className="input">
+            <option value="all">All</option><option value="male">Men</option><option value="female">Women</option>
+          </select>
+        </label>
+      </div>
+      <p aria-live="polite" className="text-[11px] mt-1" style={{ color: 'var(--bad)' }}>
+        {badRange ? 'Minimum age can’t be higher than maximum age.' : ''}
+      </p>
+    </div>
+  )
+}
+
 function AdSetCard({
   index, adSet, objective, showBudgetSplit, showTargeting, advantagePlus, showRemove, audiences, audiencesLoading, audiencesError, tenantId, copyVariants, showCreativeSplit, metaLocales, geoLabels, onLearnLabels, poolSheets, assignedSheetId, onAssignSheet, onChange, onRemove,
 }: {
@@ -1002,8 +1033,7 @@ function AdSetCard({
    * Advantage+ campaign. Targeting still renders, but as SUGGESTIONS —
    * Meta's own Advantage+ audience screen exposes detailed targeting and
    * location the same way, and delivers beyond them when it wants to.
-   * Age/gender are the exception and stay hidden: Meta constrains those
-   * under Advantage+ (age_max must remain 65), so the backend omits them.
+   * That includes age and gender (sent as age_range / genders).
    */
   advantagePlus: boolean
   showRemove: boolean
@@ -1027,7 +1057,7 @@ function AdSetCard({
 }) {
   const needsAudience = ['lookalike', 'retarget', 'custom'].includes(adSet.audienceType)
   // An Advantage+ ad set inside a Custom campaign behaves exactly like the
-  // standalone Advantage+ type — suggestions instead of filters, no age/gender.
+  // standalone Advantage+ type — suggestions instead of filters.
   // Both routes funnel through this flag so the two can't drift apart.
   const apAdSet = advantagePlus || adSet.audienceType === 'advantage_plus'
   const needsInterests = adSet.audienceType === 'interest' || apAdSet
@@ -1162,7 +1192,7 @@ function AdSetCard({
                   <strong>This ad set&apos;s targeting is a suggestion.</strong> Meta starts with people who
                   match it, then delivers wherever it expects conversions. Pair it with a hand-targeted
                   ad set on the same creative to see which audience actually performs. Age and gender
-                  don&apos;t apply — Meta overrides them.
+                  are suggestions too.
                 </p>
               </div>
               <label className="block mb-3">
@@ -1202,30 +1232,12 @@ function AdSetCard({
             style={{ color: 'var(--accent)' }}
           >
             {showAdvanced ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-            {apAdSet ? 'Advanced targeting (geo, language)' : 'Advanced targeting (age, gender, geo, language)'}
+            Advanced targeting (age, gender, geo, language)
           </button>
 
           {showAdvanced && (
             <div className="mb-3 space-y-3">
-              {/* Age/gender are omitted for Advantage+ ad sets — Meta overrides
-                  both, and the backend strips them so campaignConfig can't
-                  claim targeting that never ships. */}
-              <div className={`grid grid-cols-2 md:grid-cols-3 gap-3${apAdSet ? ' hidden' : ''}`}>
-                <label className="block">
-                  <span className="text-[11px] font-semibold block mb-1" style={{ color: 'var(--ink-3)' }}>Age min</span>
-                  <input type="number" min={18} max={65} value={adSet.ageMin ?? 18} onChange={e => onChange({ ageMin: Number(e.target.value) })} className="input" />
-                </label>
-                <label className="block">
-                  <span className="text-[11px] font-semibold block mb-1" style={{ color: 'var(--ink-3)' }}>Age max</span>
-                  <input type="number" min={18} max={65} value={adSet.ageMax ?? 65} onChange={e => onChange({ ageMax: Number(e.target.value) })} className="input" />
-                </label>
-                <label className="block">
-                  <span className="text-[11px] font-semibold block mb-1" style={{ color: 'var(--ink-3)' }}>Gender</span>
-                  <select value={adSet.gender ?? 'all'} onChange={e => onChange({ gender: e.target.value as 'all' | 'male' | 'female' })} className="input">
-                    <option value="all">All</option><option value="male">Male</option><option value="female">Female</option>
-                  </select>
-                </label>
-              </div>
+              <DemographicsFields adSet={adSet} onChange={onChange} />
 
               <GeoPicker
                 tenantId={tenantId}
@@ -1246,16 +1258,14 @@ function AdSetCard({
       {/* Advantage+ audience suggestions. Meta's own Advantage+ screen shows a
           Detailed targeting box and a location picker, and treats both as hints
           it may deliver beyond — so these render here too, just labelled for
-          what they actually are. Age/gender are omitted deliberately: Meta
-          constrains them under Advantage+ and the backend drops them. */}
+          what they actually are. */}
       {advantagePlus && (
         <div className="mb-3 space-y-3">
           <div className="rounded-lg px-3 py-2" style={{ background: 'var(--warn-bg, var(--surface))', border: '1px solid var(--hairline)' }}>
             <p className="text-[11px] leading-relaxed" style={{ color: 'var(--ink-3)' }}>
               <strong>These are suggestions, not filters.</strong> Meta starts with people who match
               them, then delivers to anyone else it expects to convert. Use <strong>Custom Targeting</strong> if
-              the targeting must actually bind. Age and gender aren&apos;t offered here — Meta
-              overrides them under Advantage+.
+              the targeting must actually bind, including age and gender.
             </p>
           </div>
 
@@ -1282,6 +1292,8 @@ function AdSetCard({
               stays inside it, use Custom Targeting with audience source &ldquo;Retarget&rdquo;.
             </p>
           </div>
+
+          <DemographicsFields adSet={adSet} onChange={onChange} />
 
           <InterestPicker tenantId={tenantId} selected={adSet.interests ?? []} onChange={interests => onChange({ interests })} />
 

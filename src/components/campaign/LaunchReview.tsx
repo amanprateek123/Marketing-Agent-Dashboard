@@ -473,6 +473,7 @@ function IssueRow({
 // ── Ad group row ────────────────────────────────────────────────────────────
 function AdSetRow({ adSet, showSplit }: { adSet: LaunchReviewAdSet; showSplit: boolean }) {
   const facts: Array<[string, string]> = []
+  const suggested = adSet.audienceType === 'advantage_plus' ? ' (suggestion)' : ''
   // Under Advantage+ a custom audience only SEEDS delivery — Meta spends
   // outside it. Printing the bare name would read as "confined to this
   // audience", which is what the approver would otherwise assume.
@@ -484,8 +485,8 @@ function AdSetRow({ adSet, showSplit }: { adSet: LaunchReviewAdSet; showSplit: b
         : adSet.customAudience.name,
     ])
   if (adSet.ageMin != null || adSet.ageMax != null)
-    facts.push(['Age', `${adSet.ageMin ?? 18}–${adSet.ageMax ?? 65}`])
-  if (adSet.gender && adSet.gender !== 'all') facts.push(['Gender', adSet.gender])
+    facts.push(['Age', `${adSet.ageMin ?? 18}–${adSet.ageMax ?? 65}${suggested}`])
+  if (adSet.gender && adSet.gender !== 'all') facts.push(['Gender', `${adSet.gender === 'male' ? 'Men' : 'Women'}${suggested}`])
   // Show the layer Meta actually receives. An ad set with states selected
   // still carries geoLocations in its stored config, but launch drops it —
   // printing "Location: IN" there tells the approver the opposite of reality.
