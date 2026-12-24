@@ -20,6 +20,7 @@ import {
   Megaphone,
   Menu,
   MessageCircleMore,
+  Scale,
   Settings,
   Sparkles,
   Swords,
@@ -138,6 +139,12 @@ function navGroups(
           label: 'Performance Marketeer',
           hint: 'Meta spend vs real orders: what pays back and why',
           icon: Gauge,
+        },
+        {
+          href: `${root}/comparison`,
+          label: 'Comparison',
+          hint: 'Put any two campaigns side by side, down to each ad',
+          icon: Scale,
         },
         {
           href: `${root}/reports`,

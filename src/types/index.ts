@@ -714,7 +714,21 @@ export interface ReplacementHistoryEntry {
   reason: string
 }
 
-export interface CampaignAd {
+/** How far a row's stored numbers can be trusted: the backend stores 0 for metrics Meta never returned. */
+export interface MetricEvidence {
+  metricsState?: 'observed' | 'preserved' | 'missing' | 'unknown'
+  metricsSyncedAt?: string
+  metricsCurrency?: string
+  revenueBasis?: 'meta_action_value' | 'configured_conversion_value' | 'no_attributed_revenue' | 'unknown'
+  rawMetaActionValueGross?: number | null
+  /** Every action Meta reported, by its own action type. */
+  goalResultInputs?: {
+    actionCounts?: Record<string, number>
+    actionValuesGross?: Record<string, number>
+  } | null
+}
+
+export interface CampaignAd extends MetricEvidence {
   id?: string
   name?: string
   hookStyle?: string
@@ -830,7 +844,7 @@ export interface TargetingDetail {
   brandSafety?: string[]
 }
 
-export interface CampaignAdSet {
+export interface CampaignAdSet extends MetricEvidence {
   id?: string
   metaAdSetId?: string
   name?: string
@@ -857,7 +871,9 @@ export interface CampaignAdSet {
   addToCart?: number
   initiateCheckout?: number
   landingPageView?: number
+  inlineLinkClicks?: number
   // Video
+  thruplay?: number
   videoP25?: number
   videoP50?: number
   videoP75?: number
@@ -1374,7 +1390,7 @@ export interface AuditSnapshot {
   }
 }
 
-export interface Campaign {
+export interface Campaign extends MetricEvidence {
   _id: string
   status: 'pending_approval' | 'active' | 'paused' | 'completed' | 'failed'
   source?: 'agent' | 'human' | 'manual'
@@ -1431,7 +1447,6 @@ export interface Campaign {
   spend?: number
   /** Persisted action value and its derivation — never reconstruct this from ROAS in the UI. */
   revenue?: number
-  revenueBasis?: 'meta_action_value' | 'configured_conversion_value' | 'no_attributed_revenue' | 'unknown'
   revenueAttributionSource?: 'custom_conversion' | 'custom_event' | 'standard_event' | 'app_event' | 'account_fallback' | 'unresolved' | 'unknown'
   revenueAttributionActionTypes?: string[]
   dataAsOf?: string
@@ -1441,6 +1456,11 @@ export interface Campaign {
   roas?: number
   ctr?: number
   cpc?: number
+  cpm?: number
+  reach?: number
+  frequency?: number
+  metricsDateStart?: string | null
+  metricsDateStop?: string | null
   topic?: string
   promptsVersion?: number
   creativeFormat?: CreativeFormat
