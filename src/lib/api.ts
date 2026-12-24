@@ -1477,3 +1477,23 @@ export const askCampaignInsights = (
     `/campaign-copilot/${tenantId}/insights/ask`,
     { method: 'POST', body: JSON.stringify(body) },
   )
+
+/** Costs money per call: only ever call this from an explicit click. */
+export const compareCampaigns = (tenantId: string, campaignIds: [string, string]) =>
+  apiFetch<import('@/types/campaign-insights').InsightsCompareResult>(
+    `/campaign-copilot/${tenantId}/insights/compare`,
+    { method: 'POST', body: JSON.stringify({ campaignIds }) },
+  )
+
+export const askComparison = (
+  tenantId: string,
+  body: {
+    campaignIds: [string, string]
+    question: string
+    history: Array<{ role: 'user' | 'assistant'; content: string }>
+  },
+) =>
+  apiFetch<{ answer: string }>(
+    `/campaign-copilot/${tenantId}/insights/compare/ask`,
+    { method: 'POST', body: JSON.stringify(body) },
+  )

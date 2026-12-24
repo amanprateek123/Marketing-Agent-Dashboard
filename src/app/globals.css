@@ -205,6 +205,8 @@ body > *:not([data-portal]) { position: relative; z-index: 1; }
   flex: 1;
   overflow: auto;
 }
+/* The page itself scrolls; this box would stop the comparison header sticking to the window. */
+.app-shell:has(.compare-table) .app-shell-main { overflow: visible; }
 
 .skip-link {
   position: fixed;

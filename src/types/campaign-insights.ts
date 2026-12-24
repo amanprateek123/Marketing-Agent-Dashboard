@@ -89,4 +89,28 @@ export interface InsightsCampaignOption {
   source: string
   objective: string | null
   spend: number
+  metaAccountId: string
+  currency: string
+  launchedAt: string | null
+}
+
+export interface InsightsCompareCoverage {
+  adSetsRead: number
+  adSetsTotal: number
+  adsRead: number
+  adsTotal: number
+}
+
+/** 'a' is the first id sent, 'b' the second. */
+export interface InsightsCompareResult {
+  comparison: {
+    verdict: string
+    winner: 'a' | 'b' | 'none'
+    campaign: string
+    adSets: string
+    creatives: string
+    nextSteps: string[]
+  }
+  caveats: string[]
+  coverage: { a: InsightsCompareCoverage; b: InsightsCompareCoverage }
 }

@@ -208,6 +208,9 @@ function ReadingPanel({
                         source: 'unknown',
                         objective: null,
                         spend: 0,
+                        metaAccountId: '',
+                        currency: '',
+                        launchedAt: null,
                       })
                     }
                     className="w-full truncate rounded-lg px-2.5 py-1.5 text-left text-[11.5px] transition-colors hover:bg-[var(--accent-bg)]"

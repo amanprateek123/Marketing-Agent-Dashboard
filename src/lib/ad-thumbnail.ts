@@ -13,8 +13,10 @@ const fresh = new Map<string, Promise<string | null>>()
  * paused campaigns are never re-synced. When the stored image fails to load,
  * ask the backend to fetch a fresh one from Meta (it also persists it).
  */
-export function useAdThumbnail(adId: string | undefined, storedUrl: string | undefined) {
-  const { tenantId, campaignId } = useParams<{ tenantId: string; campaignId?: string }>()
+export function useAdThumbnail(adId: string | undefined, storedUrl: string | undefined, ofCampaignId?: string) {
+  const params = useParams<{ tenantId: string; campaignId?: string }>()
+  const { tenantId } = params
+  const campaignId = ofCampaignId ?? params.campaignId
   // Keyed on storedUrl so a re-synced ad resets without a setState-in-effect.
   const [st, setSt] = useState<{ base?: string; url?: string; failed?: boolean }>({})
   const cur = st.base === storedUrl ? st : { base: storedUrl }
